@@ -1,0 +1,4 @@
+# Daftar Login ID MT5 yang diizinkan menggunakan Trading with Logic Client Edition
+# Tambahkan satu Login ID MT5 per baris.
+# Hapus satu baris ID untuk mencabut akses client.
+# Contoh format: 12345678
