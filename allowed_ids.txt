@@ -2,3 +2,5 @@
 # Tambahkan satu Login ID MT5 per baris.
 # Hapus satu baris ID untuk mencabut akses client.
 # Contoh format: 12345678
+# Daftar Login ID MT5 yang boleh menggunakan EA
+375281085
