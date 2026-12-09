@@ -1,67 +1,88 @@
-# Trading with Logic — GitHub License Registry
+# Trading with Logic — Pusat Lisensi GitHub
 
-Owner: `xhanzen`  
-Product: `TWL_PRO`  
-Repository: `xhanzen/trading-with-logic-license`
+**Pemilik:** `xhanzen`  
+**Produk:** `TWL_PRO`  
+**Repository:** `xhanzen/trading-with-logic-license`
 
-This public repository stores a minimal license registry for the Trading with Logic MT5 EA. It does **not** contain EA source code, client names, raw license keys, MT5 login IDs, server names, or access tokens.
+Repository publik ini menyimpan daftar lisensi untuk EA Trading with Logic MT5. Repository ini **tidak menyimpan** source code EA, nama client, License Key asli, nomor login MT5, nama server, atau token akses.
 
-## Registry URLs
+## Tautan data lisensi
 
-- License registry: https://raw.githubusercontent.com/xhanzen/trading-with-logic-license/main/licenses.json
-- Version metadata: https://raw.githubusercontent.com/xhanzen/trading-with-logic-license/main/versions.json
+- Daftar lisensi: https://raw.githubusercontent.com/xhanzen/trading-with-logic-license/main/licenses.json
+- Informasi versi EA: https://raw.githubusercontent.com/xhanzen/trading-with-logic-license/main/versions.json
 
-## Files
+## Isi file
 
-- `licenses.json`: public list of activation hashes, status, and UTC expiry.
-- `versions.json`: public EA release metadata.
-- `license_admin.py`: local helper to create, extend, and revoke licenses.
+- `licenses.json`: daftar hash aktivasi, status lisensi, dan tanggal kedaluwarsa UTC.
+- `versions.json`: informasi versi rilis EA.
+- `license_admin.py`: alat admin lokal untuk membuat, memperpanjang, dan mencabut lisensi.
 
-## Create a license
+## Persiapan alat admin
 
-Run locally with Python 3.10+:
+Komputer admin memerlukan Python 3.10 atau yang lebih baru. File `license_admin.py` dan `licenses.json` harus berada di folder yang sama.
+
+## Membuat lisensi baru
+
+Buka CMD/Terminal di folder repository, lalu jalankan perintah berikut (contoh masa aktif 30 hari):
 
 ```bash
 python license_admin.py add --login 12345678 --server "ValetaxIntl-Live2" --days 30
 ```
 
-The tool prints a random key once. Store it securely and send it privately to the client. The raw key is never written to this repository.
+Ganti:
+- `12345678` dengan nomor Login akun MT5 milik client.
+- `ValetaxIntl-Live2` dengan nama Server MT5 yang persis sama seperti di terminal client.
+- `30` dengan jumlah hari masa aktif lisensi.
 
-The activation hash is SHA-256 of this exact UTF-8 value:
+Alat admin akan membuat License Key acak dan menampilkannya **satu kali**. Salin dan simpan key tersebut dengan aman, lalu kirim secara pribadi ke client. License Key asli tidak disimpan di repository publik.
 
-```text
-UPPERCASE_LICENSE_KEY|MT5_LOGIN|EXACT_MT5_SERVER_NAME
-```
+Setelah perintah selesai, file `licenses.json` akan berubah. Upload/commit file yang sudah diperbarui ke branch `main` di GitHub agar EA dapat membaca data lisensi terbaru.
 
-The MT5 server string must match exactly. The EA integration must implement this exact normalization and hash algorithm.
+## Memperpanjang lisensi
 
-## Extend a license
+Gunakan License Key, Login MT5, dan Server MT5 yang sama:
 
 ```bash
 python license_admin.py extend --key "TWL-..." --login 12345678 --server "ValetaxIntl-Live2" --days 30
 ```
 
-## Revoke a license
+Perintah ini menambahkan 30 hari dari tanggal kedaluwarsa saat ini. Jika lisensi sudah kedaluwarsa, perpanjangan dihitung mulai waktu sekarang.
+
+Setelah itu, upload/commit file `licenses.json` yang sudah berubah ke GitHub.
+
+## Mencabut lisensi
 
 ```bash
 python license_admin.py revoke --key "TWL-..." --login 12345678 --server "ValetaxIntl-Live2"
 ```
 
-After running an admin command, commit and push the changed `licenses.json` to `main`. GitHub Actions or the GitHub web interface can be used to publish that change.
+Status lisensi akan berubah menjadi `revoked`. Upload/commit file `licenses.json` yang sudah berubah ke GitHub.
 
-## Important security and operational limits
+## Cara memperbarui data di GitHub
 
-1. This is a lightweight GitHub-only license gate, not strong anti-tamper protection. A determined user can patch a client-side EA binary.
-2. Never put a GitHub Personal Access Token, password, or other secret in the EA or this public repository.
-3. Anyone can read this registry. It stores only high-entropy activation hashes, status, and expiry—not raw keys or account details.
-4. GitHub raw content may be cached, so revocation may not be instantaneous.
-5. The EA must fail closed for **new entries** when a license cannot be validated, while continuing to manage already-open positions safely (SL, TP, BE, SL+).
-6. The current EA has not yet been integrated with this registry. Do not market or distribute it as license-protected until the MQL5 integration is complete, compiled in MetaEditor, and tested on demo accounts.
+1. Buka repository ini di GitHub.
+2. Buka file `licenses.json`.
+3. Pilih ikon pensil (**Edit**) atau unggah file hasil perubahan.
+4. Pastikan isi file JSON tetap valid.
+5. Klik **Commit changes** untuk menyimpan perubahan ke branch `main`.
 
-## Registry schema
+Jangan mengunggah file `license_admin.py` yang sudah berisi data rahasia (alat ini tidak seharusnya menyimpan key asli), screenshot yang menampilkan License Key, atau catatan pribadi client.
 
-Each record has:
+## Keamanan dan batasan
 
-- `activation_hash`: lowercase SHA-256 hex digest of the activation string.
-- `status`: `active` or `revoked`.
-- `expires_utc`: ISO-8601 UTC timestamp ending in `Z`.
+1. Sistem GitHub-only ini merupakan pemeriksaan lisensi sederhana, bukan perlindungan anti-modifikasi yang sempurna. Pengguna yang memiliki kemampuan membongkar binary mungkin dapat memodifikasi EA.
+2. Jangan pernah memasukkan GitHub Personal Access Token, password, atau rahasia lain ke dalam EA atau repository publik ini.
+3. Siapa pun dapat membaca repository publik ini. Data yang disimpan hanya hash aktivasi berentropi tinggi, status, dan masa berlaku—bukan License Key asli atau identitas akun.
+4. Konten GitHub Raw dapat tersimpan di cache, sehingga pencabutan lisensi mungkin tidak langsung berlaku di semua tempat.
+5. Saat lisensi tidak bisa divalidasi, EA seharusnya menolak **entry baru**, tetapi tetap mengelola posisi yang sudah terbuka dengan aman (SL, TP, BE, dan SL+).
+6. Sebelum EA dibagikan sebagai produk berlisensi, pastikan integrasi MQL5 menggunakan format hash yang sama, berhasil dikompilasi di MetaEditor, dan sudah diuji pada akun demo.
+
+## Struktur data registry
+
+Nama field di bawah harus tetap persis seperti ini karena digunakan oleh program:
+
+- `activation_hash`: hash SHA-256 dalam format hex huruf kecil.
+- `status`: `active` atau `revoked`.
+- `expires_utc`: tanggal/waktu UTC format ISO-8601 yang diakhiri huruf `Z`.
+
+**Catatan:** Jangan menerjemahkan atau mengganti nama field JSON, nilai status, nama file, maupun opsi perintah. Istilah tersebut merupakan bagian dari format teknis yang dibaca oleh alat admin dan EA.
