@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "product": "TWL_PRO",
+  "latest_version": "3.24",
+  "minimum_version": "3.24",
+  "release_notes": "Initial GitHub-only license registry. EA license integration is pending."
+}
